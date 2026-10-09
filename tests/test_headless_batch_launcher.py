@@ -113,6 +113,19 @@ class HeadlessBatchLauncherTests(unittest.TestCase):
         self.assertEqual(environment["POGO_EXPECTED_DEVICE_MACHINE"], "iPad7,2")
         self.assertEqual(environment["POGO_RESET_MCP_SCREENSHOT_SESSION"], "true")
 
+    def test_reconnected_ipad_keeps_the_same_device_safety_binding(self) -> None:
+        settings = AppSettings(
+            mcp_url="http://192.168.68.88:8090/mcp",
+            model="RapidOCR + 像素测量（无需设置）",
+            batch_limit=50,
+            unlimited=True,
+        )
+
+        environment = background_environment(Path("/tmp/pogo"), settings)
+
+        self.assertEqual(environment["POGO_EXPECTED_DEVICE_MACHINE"], "iPad7,2")
+        self.assertEqual(environment["POGO_RESET_MCP_SCREENSHOT_SESSION"], "true")
+
     def test_focus_game_cli_reports_a_safe_foreground_restore(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             with patch(

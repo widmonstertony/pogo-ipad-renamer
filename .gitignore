@@ -7,6 +7,11 @@ __pycache__/
 .pytest_cache/
 build/
 dist/
+ios/.theos/
+ios/packages/
+ios/Resources/AppIcon*.png
+ios/layout/usr/share/pogo-organizer/species-zh-Hant.txt
+.toolchains/
 *.egg-info/
 .DS_Store
 :memory:.ses

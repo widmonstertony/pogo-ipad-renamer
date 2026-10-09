@@ -222,6 +222,32 @@ def _count_progress(progress: dict[str, object]) -> dict[str, int]:
     }
 
 
+def _initial_progress_counts(environment: dict[str, str]) -> dict[str, int]:
+    """Carry verified totals across an explicit same-device runner handoff.
+
+    Ordinary starts have no handoff value and always begin at zero.  The
+    caller must supply the already-verified counts from the stopped run;
+    this never grants a worker permission to skip a Pokémon or a safety gate.
+    """
+
+    raw = environment.get("POGO_INITIAL_PROGRESS", "").strip()
+    if not raw:
+        return {key: 0 for key in _PROGRESS_COUNT_KEYS}
+    try:
+        value = json.loads(raw)
+    except (TypeError, ValueError) as exc:
+        raise ValueError("POGO_INITIAL_PROGRESS must be a JSON object") from exc
+    if not isinstance(value, dict):
+        raise ValueError("POGO_INITIAL_PROGRESS must be a JSON object")
+    result: dict[str, int] = {}
+    for key in _PROGRESS_COUNT_KEYS:
+        count = value.get(key, 0)
+        if isinstance(count, bool) or not isinstance(count, int) or count < 0:
+            raise ValueError(f"POGO_INITIAL_PROGRESS.{key} must be a nonnegative integer")
+        result[key] = count
+    return result
+
+
 def _with_cumulative_verification(
     progress: dict[str, object], *, completed: dict[str, int], target: int
 ) -> dict[str, object]:
@@ -231,6 +257,9 @@ def _with_cumulative_verification(
     total = {key: completed[key] + local[key] for key in _PROGRESS_COUNT_KEYS}
     result = dict(progress)
     result.update(total)
+    current = progress.get("current")
+    if isinstance(current, int) and not isinstance(current, bool) and current > 0:
+        result["current"] = sum(completed.values()) + current
     processed = sum(total.values())
     result["verification"] = {
         "target": target,
@@ -268,7 +297,7 @@ def run_background_batch(
     child: Any | None = None
     reconnects = 0
     verification_target = _verification_target(env)
-    completed_counts = {key: 0 for key in _PROGRESS_COUNT_KEYS}
+    completed_counts = _initial_progress_counts(env)
     latest_progress: dict[str, object] | None = None
 
     def request_stop(_signum: int, _frame: object) -> None:
@@ -392,8 +421,6 @@ def run_background_batch(
                 for line in stream:
                     worker_lines.append(line)
                     event = _worker_event(line)
-                    if event is not None:
-                        update_live_activity(event, path=activity_path)
                     progress = _event_progress(line)
                     if progress is not None:
                         child_counts = _count_progress(progress)
@@ -403,6 +430,10 @@ def run_background_batch(
                             target=verification_target,
                         )
                         latest_progress = cumulative_progress
+                        update_live_activity(
+                            {"type": "progress", **cumulative_progress},
+                            path=activity_path,
+                        )
                         _write_state(
                             state_path,
                             status="running",
@@ -413,6 +444,8 @@ def run_background_batch(
                             reconnects=reconnects,
                             progress=cumulative_progress,
                         )
+                    elif event is not None:
+                        update_live_activity(event, path=activity_path)
                     message = friendly_ipad_landscape_event(line)
                     if message:
                         _append_log(log_path, message)

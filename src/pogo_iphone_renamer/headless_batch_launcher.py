@@ -31,7 +31,9 @@ from .server import SafeProxy
 # device model is intentionally carried into the detached worker so a DHCP
 # mix-up cannot quietly point a long-running batch at the other iPad.
 _KNOWN_MCP_DEVICE_MACHINES = {
+    "http://192.168.68.72:8090/mcp": "iPad7,2",
     "http://192.168.68.84:8090/mcp": "iPad7,2",
+    "http://192.168.68.88:8090/mcp": "iPad7,2",
     "http://192.168.68.104:8090/mcp": "iPad14,6",
 }
 

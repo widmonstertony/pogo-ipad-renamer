@@ -2,6 +2,9 @@
 
 [English](README.md) · [英文上手指南](docs/getting-started.md) · [穩定性說明](docs/reliability.md)
 
+目前已有[iPad 本機實驗版](ios/README.md)，加入了帶安全核驗的改名工作器，但尚未
+通過連續 50 隻真機驗收。在驗收達標前，macOS 版仍為正式改名方式。
+
 一個完全本地、確定性的 Python 桌面程式：通過局域網 iOS MCP 讀取 iPad 上的
 Pokémon GO，識別繁中名稱和遊戲自帶鑑定條，只給仍使用完整預設名稱的寶可夢添加
 IV 暱稱；已有自訂或 IV 暱稱原樣保留並自動繼續下一隻。
@@ -77,6 +80,7 @@ python -m unittest discover -s tests
 
 ## 代碼結構
 
+- `ios/`：iPad 本機實驗版介面、後台工作器、打包腳本與回歸測試；參見[編譯與安裝](ios/README.md)。
 - `macos/`：原生 SwiftUI 介面、App 圖示與 bundle 設定。
 - `src/pogo_iphone_renamer/batch_agent.py`：批處理狀態機。
 - `batch_navigation.py`、`game_navigation.py`：詳情翻頁與頁面驗證。
@@ -85,12 +89,15 @@ python -m unittest discover -s tests
 - `rename_*.py`、`name_input.py`：改名彈窗、輸入核驗、提交與復原。
 - `device_controller.py`、`device_recovery.py`：安全觸控映射、鎖屏與截圖復原。
 - `legacy_gui*.py`：Windows 相容介面；macOS 不使用這些模組。
+- `launch_desktop.py`、`release/启动-PokemonGO-整理助手.cmd` 與 `scripts/build-gui.ps1`：Windows 入口、啟動器與打包工具。
+- `patches/ios-mcp-stage-manager-ax.patch`：[iOS MCP 上游服務](https://github.com/witchan/ios-mcp)的 Stage Manager／AX 相容性修補檔。
 - `tests/`：與生產模組對應的回歸測試。
 
 ## 隱私與復原
 
 `.env`、`.venv`、`.pogo-data/` 和 `.pogo-journal/` 均被 Git 忽略。動作審計日誌、診斷截圖、
-MCP 網址和進度不會上傳到倉庫。重新打開 macOS App 會重新連接現有的後台批次，
+本機連線設定和進度不會上傳到倉庫；原始碼測試可能包含示例或私有網段網址。
+重新打開 macOS App 會重新連接現有的後台批次，
 不會啟動第二個同時觸控 iPad 的任務。
 
 ## 風險

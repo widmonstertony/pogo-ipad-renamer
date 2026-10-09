@@ -2,6 +2,11 @@
 
 [Traditional Chinese](README.zh-Hant.md) · [Getting started](docs/getting-started.md) · [Reliability notes](docs/reliability.md)
 
+An [experimental on-device iPad build](ios/README.md) now includes a guarded
+rename worker, but it has not passed the required 50-Pokémon live acceptance
+run. The macOS worker remains the supported workflow until that validation is
+complete.
+
 A local, deterministic desktop assistant that walks through Pokémon GO on an
 iPad and adds IV-based nicknames to Pokémon that still use their complete
 default Traditional Chinese species name.
@@ -166,6 +171,8 @@ python -m unittest discover -s tests
 
 ## Project layout
 
+- `ios/` — experimental native iPad app, local background worker, package
+  scripts, and Objective-C/C regression tests; see [build and install](ios/README.md).
 - `macos/` — native SwiftUI app, icon renderer, and bundle configuration.
 - `src/pogo_iphone_renamer/batch_agent.py` — batch state-machine coordinator.
 - `batch_navigation.py`, `game_navigation.py` — verified detail navigation.
@@ -178,6 +185,10 @@ python -m unittest discover -s tests
 - `device_controller.py`, `device_recovery.py` — safe touch mapping and capture
   recovery.
 - `legacy_gui*.py` — Windows compatibility interface.
+- `launch_desktop.py`, `release/启动-PokemonGO-整理助手.cmd`, and
+  `scripts/build-gui.ps1` — Windows client entry point, launcher, and packaging.
+- `patches/ios-mcp-stage-manager-ax.patch` — the retained Stage Manager/AX
+  compatibility patch for the external [iOS MCP service](https://github.com/witchan/ios-mcp).
 - `tests/` — regression tests organized around production modules.
 
 Historical numbered implementations and one-off experimental launchers have
@@ -186,8 +197,10 @@ been removed. Git history is the source of previous versions.
 ## Privacy
 
 All OCR and appraisal processing runs locally. `.env`, `.venv`, `.pogo-data/`,
-and `.pogo-journal/` are ignored by Git. MCP addresses, screenshots, progress,
-and action journals are not committed to the repository.
+and `.pogo-journal/` are ignored by Git. Local connection settings, screenshots,
+progress, and action journals are not committed. Source fixtures can include
+example/private-network addresses. iPad build products and downloaded toolchains
+are also ignored; the source, build scripts, and species CSV are included.
 
 ## Risk notice
 

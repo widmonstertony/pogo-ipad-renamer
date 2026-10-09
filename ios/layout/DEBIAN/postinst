@@ -1,0 +1,34 @@
+#!/bin/sh
+set -e
+
+SUPPORT_DIR="/var/mobile/Library/Application Support/PokemonGOOrganizer"
+mkdir -p "$SUPPORT_DIR"
+chown mobile:mobile "$SUPPORT_DIR"
+chmod 0755 "$SUPPORT_DIR"
+
+# This package-owned helper accepts no arguments and has exactly one hard-coded
+# action: demand-start user/501/com.apple.AccessibilityUIServer. Keep the privilege
+# boundary narrower than ios-mcp's general restricted helper.
+AX_RECOVER="/var/jb/usr/libexec/pogo-ax-recover"
+if [ -f "$AX_RECOVER" ]; then
+    chown root:wheel "$AX_RECOVER"
+    chmod 4755 "$AX_RECOVER"
+fi
+
+MEMORY_BUDGET="/var/jb/usr/libexec/pogo-memory-budget"
+if [ -f "$MEMORY_BUDGET" ]; then
+    chown root:wheel "$MEMORY_BUDGET"
+    chmod 4755 "$MEMORY_BUDGET"
+fi
+
+APP_PATH="/var/jb/Applications/PokemonGOOrganizer.app"
+if command -v uicache >/dev/null 2>&1; then
+    uicache -p "$APP_PATH" >/dev/null 2>&1 || true
+fi
+
+PLIST="/var/jb/Library/LaunchDaemons/com.tonytan.pogo-organizerd.plist"
+launchctl bootout system/com.tonytan.pogo-organizerd >/dev/null 2>&1 || true
+launchctl bootstrap system "$PLIST" >/dev/null 2>&1 || true
+launchctl kickstart -k system/com.tonytan.pogo-organizerd >/dev/null 2>&1 || true
+
+exit 0

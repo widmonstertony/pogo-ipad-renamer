@@ -1,0 +1,10 @@
+Package: com.tonytan.pogo-organizer
+Name: Pokemon GO Organizer
+Version: 0.2.0~beta94
+Architecture: iphoneos-arm64
+Description: On-device Pokemon GO detail renamer with exact-field and saved-name verification.
+Maintainer: Tony Tan
+Author: Tony Tan
+Section: Utilities
+Depends: firmware (>= 16.0)
+Recommends: com.witchan.ios-mcp

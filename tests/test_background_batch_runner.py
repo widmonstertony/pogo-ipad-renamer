@@ -9,6 +9,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from pogo_iphone_renamer.background_batch_runner import (
+    _initial_progress_counts,
     _is_recoverable_mcp_disconnect,
     background_run_is_active,
     request_background_stop,
@@ -103,6 +104,40 @@ class BackgroundBatchRunnerTests(unittest.TestCase):
             log = (root / "worker.log").read_text(encoding="utf-8")
             self.assertIn("后台批量工作进程已启动", log)
             self.assertIn("后台任务正常结束", log)
+
+    def test_explicit_same_device_handoff_keeps_display_counts(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            code = run_background_batch(
+                "rename",
+                root=root,
+                environment={
+                    "POGO_BACKGROUND_LOG": str(root / "worker.log"),
+                    "POGO_BATCH_STATE": str(root / "state.json"),
+                    "POGO_LIVE_ACTIVITY_PATH": str(root / "activity.json"),
+                    "POGO_INITIAL_PROGRESS": json.dumps(
+                        {"renamed": 120, "skipped": 122, "scanned": 0, "unreadable": 0}
+                    ),
+                },
+                popen=lambda *_args, **_kwargs: _FakeProcess(),
+                awake_factory=_FakeAwake,
+            )
+
+            self.assertEqual(code, 0)
+            state = json.loads((root / "state.json").read_text(encoding="utf-8"))
+            activity = json.loads((root / "activity.json").read_text(encoding="utf-8"))
+            self.assertEqual(state["progress"]["current"], 244)
+            self.assertEqual(state["progress"]["renamed"], 120)
+            self.assertEqual(state["progress"]["skipped"], 122)
+            self.assertTrue(state["progress"]["verification"]["passed"])
+            self.assertEqual(activity["progress"]["current"], 244)
+            self.assertEqual(activity["progress"]["renamed"], 120)
+
+    def test_handoff_counts_reject_invalid_values(self) -> None:
+        with self.assertRaises(ValueError):
+            _initial_progress_counts({"POGO_INITIAL_PROGRESS": '{"renamed": -1}'})
+        with self.assertRaises(ValueError):
+            _initial_progress_counts({"POGO_INITIAL_PROGRESS": '{"renamed": true}'})
 
     def test_active_state_requires_a_live_runner(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
