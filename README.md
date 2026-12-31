@@ -208,3 +208,10 @@ Automating the Pokémon GO interface may violate the game's Terms of Service and
 can put an account at risk. Jailbroken devices are not supported by Niantic.
 This project does not attempt to evade detection. Validate a device layout with
 a small supervised batch before starting a long run.
+
+
+## Software license
+
+Original code and documentation by widmonstertony may be used, modified and distributed commercially under the [MIT License](LICENSE). Keep the copyright and permission notice in all copies or substantial portions of the software.
+
+Third-party data, artwork, game content, trademarks and dependencies retain their original terms.
